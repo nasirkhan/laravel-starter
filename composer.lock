@@ -3310,7 +3310,7 @@
             "dist": {
                 "type": "path",
                 "url": "../laravel-starter-packages/module-manager",
-                "reference": "ccb74399581e37e95c92f7307eeb55fd9d7fee02"
+                "reference": "a1bac723d027d089eea046703fdd18c6c7d5b7a6"
             },
             "require": {
                 "intervention/image": "^4.0",
