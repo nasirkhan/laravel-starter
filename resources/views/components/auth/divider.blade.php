@@ -1,3 +1,4 @@
+@blaze(fold: true)
 @props(['label' => null])
 
 <div class="flex items-center gap-3">

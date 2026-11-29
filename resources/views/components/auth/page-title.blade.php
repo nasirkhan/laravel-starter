@@ -1,3 +1,4 @@
+@blaze(fold: true)
 @props(['title'])
 
 <div class="text-center">
