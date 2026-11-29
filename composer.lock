@@ -3043,7 +3043,7 @@
             "dist": {
                 "type": "path",
                 "url": "../laravel-starter-packages/laravel-admin",
-                "reference": "bbb8429793bbc41018e0c6d7614170f30c40751c"
+                "reference": "0b656004583e29de1071db34897306b08b8fc6e3"
             },
             "require": {
                 "illuminate/notifications": "^11|^12|^13",
@@ -3104,7 +3104,7 @@
             "dist": {
                 "type": "path",
                 "url": "../laravel-starter-packages/laravel-cube",
-                "reference": "565bdaa3c0cdc1087a2a9c434b54cc275e960ed6"
+                "reference": "0108b04efa9084bd8efd1fbcd00db21a88666eda"
             },
             "require": {
                 "illuminate/support": "^11.0|^12.0|^13.0",
