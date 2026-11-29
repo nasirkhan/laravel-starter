@@ -14,10 +14,10 @@ class BenchmarkRenderCommand extends Command
 
     public function handle(): int
     {
-        $n      = max(1, (int) $this->option('iterations'));
+        $n = max(1, (int) $this->option('iterations'));
         $warmup = max(0, (int) $this->option('warmup'));
-        $view   = 'benchmark.component-heavy';
-        $blaze  = env('BLAZE_ENABLED', true) !== false;
+        $view = 'benchmark.component-heavy';
+        $blaze = env('BLAZE_ENABLED', true) !== false;
 
         $this->newLine();
         $this->line(sprintf(
@@ -41,8 +41,8 @@ class BenchmarkRenderCommand extends Command
         }
         $ns = hrtime(true) - $start;
 
-        $totalMs  = $ns / 1_000_000;
-        $perMs    = $totalMs / $n;
+        $totalMs = $ns / 1_000_000;
+        $perMs = $totalMs / $n;
         $perMicro = ($ns / $n) / 1_000;
 
         $this->line(sprintf(
