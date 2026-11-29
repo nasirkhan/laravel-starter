@@ -23,7 +23,7 @@
         <div class="flex items-center justify-end">
             <x-cube::button class="w-full" variant="primary" type="submit">
                 {{ __("Reset password") }}
-            </x-frontend.button>
+            </x-cube::button>
         </div>
     </form>
 </div>
