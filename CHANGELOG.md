@@ -7,17 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Performance — Blaze baseline (Phase 0, 2026-11-29)
+### Performance — Blaze migration final results (Phase 4, 2026-11-30)
 
 Benchmark: `php artisan benchmark:render --iterations=2000`
 View: `benchmark/component-heavy` — 30 Cube anonymous-component renders per pass
 (x-cube::label, x-cube::input, x-cube::button, x-cube::badge, x-cube::alert, x-cube::card × 5 blocks)
 Environment: PHP 8.4 CLI, Laravel 13, Herd local (Windows 11)
 
-| State       | Total (2 000 passes) | Per-render | vs baseline |
-|-------------|----------------------|------------|-------------|
-| Blaze OFF   | 31 785.94 ms         | 15.893 ms  | baseline    |
-| Blaze ON    |  2 745.39 ms         |  1.373 ms  | **11.6× faster (91.4% overhead removed)** |
+| Phase                       | Total (2 000 passes) | Per-render | vs Blaze-OFF baseline |
+|-----------------------------|----------------------|------------|------------------------|
+| Phase 0 — Blaze OFF         | 31 785.94 ms         | 15.893 ms  | baseline               |
+| Phase 1 — Blaze ON (compile)| 2 745.39 ms          | 1.373 ms   | **11.6× faster (91.4% overhead removed)** |
+| Phase 4 — compile + fold    | 1 911.00 ms          | 0.956 ms   | **16.6× faster (94.0% overhead removed)** |
+
+Phase 2 extracted raw HTML into anonymous Blade components (auth/*, frontend/*); Phase 3 applied
+`@blaze(fold: true)` to 3 static-leaf components (auth/divider, auth/page-title, frontend/section-divider).
 
 ### Changed
 - Moved `spatie/laravel-activitylog` dependency to `nasirkhan/module-manager` — the package is now installed transitively; remove it from your own `composer.json` if listed directly
