@@ -26,6 +26,10 @@ class User extends Authenticatable implements HasMedia, MustVerifyEmail
         hasPermissionTo as hasPermissionToOriginal;
         assignRole as assignRoleOriginal;
         givePermissionTo as givePermissionToOriginal;
+        removeRole as removeRoleOriginal;
+        syncRoles as syncRolesOriginal;
+        syncPermissions as syncPermissionsOriginal;
+        revokePermissionTo as revokePermissionToOriginal;
     }
     use Notifiable;
     use SoftDeletes;
@@ -134,6 +138,73 @@ class User extends Authenticatable implements HasMedia, MustVerifyEmail
         $this->unsetRelation('permissions');
 
         $result = $this->givePermissionToOriginal(...$permissions);
+
+        $this->clearPermissionCache();
+
+        return $result;
+    }
+
+    /**
+     * Override removeRole so the custom per-user cache is invalidated.
+     *
+     * Spatie's original only resets its registrar cache, which this model does not
+     * use for reads. Without clearing clearPermissionCache(), a removed role would
+     * keep returning true from the forever-cached accessor — stale elevated access.
+     */
+    public function removeRole(...$role): static
+    {
+        $this->clearPermissionCache();
+        $this->unsetRelation('roles');
+
+        $result = $this->removeRoleOriginal(...$role);
+
+        $this->clearPermissionCache();
+
+        return $result;
+    }
+
+    /**
+     * Override syncRoles so the custom per-user cache is invalidated.
+     *
+     * Same stale-cache hazard as removeRole/assignRole: the cached roles accessor
+     * is never refreshed by Spatie's original. Clear before and after delegating.
+     */
+    public function syncRoles(...$roles): static
+    {
+        $this->clearPermissionCache();
+        $this->unsetRelation('roles');
+
+        $result = $this->syncRolesOriginal(...$roles);
+
+        $this->clearPermissionCache();
+
+        return $result;
+    }
+
+    /**
+     * Override syncPermissions so the custom per-user cache is invalidated.
+     */
+    public function syncPermissions(...$permissions): static
+    {
+        $this->clearPermissionCache();
+        $this->unsetRelation('permissions');
+
+        $result = $this->syncPermissionsOriginal(...$permissions);
+
+        $this->clearPermissionCache();
+
+        return $result;
+    }
+
+    /**
+     * Override revokePermissionTo so the custom per-user cache is invalidated.
+     */
+    public function revokePermissionTo($permission): static
+    {
+        $this->clearPermissionCache();
+        $this->unsetRelation('permissions');
+
+        $result = $this->revokePermissionToOriginal($permission);
 
         $this->clearPermissionCache();
 

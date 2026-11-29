@@ -398,4 +398,68 @@ class PermissionCachingTest extends TestCase
         $this->assertEmpty($rolePermissionQueries, 'Role-permission lookup should use loaded collection, not DB');
         $this->assertTrue($hasPermission);
     }
+
+    #[Test]
+    public function remove_role_invalidates_the_cached_roles(): void
+    {
+        // Warm the forever-cache so the accessor would otherwise keep reporting the role.
+        $this->assertTrue($this->user->hasRole('test-role'));
+
+        $this->user->removeRole('test-role');
+
+        $this->assertFalse(
+            $this->user->hasRole('test-role'),
+            'Removed role must not survive in the cached accessor'
+        );
+        $this->assertFalse($this->user->fresh()->hasRole('test-role'));
+    }
+
+    #[Test]
+    public function sync_roles_invalidates_the_cached_roles(): void
+    {
+        $other = Role::findOrCreate('other-role', 'web');
+
+        // Warm the cache with the original role.
+        $this->assertTrue($this->user->hasRole('test-role'));
+
+        $this->user->syncRoles(['other-role']);
+
+        $this->assertFalse(
+            $this->user->hasRole('test-role'),
+            'Role dropped by syncRoles must not survive in the cached accessor'
+        );
+        $this->assertTrue($this->user->hasRole('other-role'));
+    }
+
+    #[Test]
+    public function sync_permissions_invalidates_the_cached_permissions(): void
+    {
+        $other = Permission::findOrCreate('other-permission', 'web');
+
+        // Warm the cache with the original direct permission.
+        $this->assertTrue($this->user->permissions->contains('name', 'test-permission'));
+
+        $this->user->syncPermissions(['other-permission']);
+
+        $this->assertFalse(
+            $this->user->permissions->contains('name', 'test-permission'),
+            'Permission dropped by syncPermissions must not survive in the cached accessor'
+        );
+        $this->assertTrue($this->user->permissions->contains('name', 'other-permission'));
+    }
+
+    #[Test]
+    public function revoke_permission_invalidates_the_cached_permissions(): void
+    {
+        // Warm the cache with the direct permission.
+        $this->assertTrue($this->user->permissions->contains('name', 'test-permission'));
+
+        $this->user->revokePermissionTo('test-permission');
+
+        $this->assertFalse(
+            $this->user->permissions->contains('name', 'test-permission'),
+            'Revoked permission must not survive in the cached accessor'
+        );
+        $this->assertFalse($this->user->fresh()->getDirectPermissions()->contains('name', 'test-permission'));
+    }
 }
