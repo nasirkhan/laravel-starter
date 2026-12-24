@@ -12,7 +12,7 @@
         "@popperjs/core": "^2.11.8",
         "@shufo/prettier-plugin-blade": "^1.16.1",
         "@tailwindcss/vite": "^4.2.2",
-        "axios": "^1.16.0",
+        "axios": "^1.22.0",
         "concurrently": "^9.2.5",
         "flowbite": "^3.1.2",
         "laravel-vite-plugin": "^3.0.0",
