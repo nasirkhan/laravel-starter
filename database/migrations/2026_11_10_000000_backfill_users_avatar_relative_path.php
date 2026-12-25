@@ -2,24 +2,32 @@
 
 use App\Models\User;
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Support\Facades\DB;
 
 return new class extends Migration
 {
     /**
-     * Rewrite every stored absolute avatar URL to a host-relative path so a
-     * domain change never invalidates existing rows. Only rows whose avatar is
-     * a non-empty absolute URL (contains '://') are touched, and updateQuietly
-     * keeps timestamps and model events untouched.
+     * Rewrite stored absolute avatar URLs to host-relative paths so a domain
+     * change never invalidates existing rows.
+     *
+     * The query builder is used on purpose: the User avatar accessor returns the
+     * default image for absolute URLs, so reading through the model would
+     * overwrite real avatars. Only locally stored files (/storage/...) are
+     * rewritten; external URLs, e.g. from social providers, are left untouched.
      */
     public function up(): void
     {
-        User::withTrashed()
-            ->whereNotNull('avatar')
-            ->where('avatar', '!=', '')
+        DB::table('users')
+            ->select(['id', 'avatar'])
             ->where('avatar', 'like', '%://%')
-            ->get()
-            ->each(function (User $user) {
-                $user->updateQuietly(['avatar' => User::imagePathFromUrl($user->avatar)]);
+            ->chunkById(500, function ($users) {
+                foreach ($users as $user) {
+                    $path = User::imagePathFromUrl($user->avatar);
+
+                    if (str_starts_with($path, '/storage/')) {
+                        DB::table('users')->where('id', $user->id)->update(['avatar' => $path]);
+                    }
+                }
             });
     }
 
