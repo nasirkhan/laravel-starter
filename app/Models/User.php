@@ -26,6 +26,10 @@ class User extends Authenticatable implements HasMedia, MustVerifyEmail
         hasPermissionTo as hasPermissionToOriginal;
         assignRole as assignRoleOriginal;
         givePermissionTo as givePermissionToOriginal;
+        removeRole as removeRoleOriginal;
+        syncRoles as syncRolesOriginal;
+        syncPermissions as syncPermissionsOriginal;
+        revokePermissionTo as revokePermissionToOriginal;
     }
     use Notifiable;
     use SoftDeletes;
@@ -64,6 +68,18 @@ class User extends Authenticatable implements HasMedia, MustVerifyEmail
     }
 
     /**
+     * Get the fully-qualified URL for the stored avatar path.
+     *
+     * The avatar column stores a host-relative path; this accessor expands it to
+     * an absolute URL. Legacy rows that still hold an absolute URL pass through
+     * untouched. Use $user->avatar_full_url wherever an absolute URL is needed.
+     */
+    public function getAvatarFullUrlAttribute(): ?string
+    {
+        return static::imageUrlFromPath($this->avatar ?? null);
+    }
+
+    /**
      * Retrieve the providers associated with the user.
      */
     public function providers(): HasMany
@@ -89,24 +105,107 @@ class User extends Authenticatable implements HasMedia, MustVerifyEmail
     }
 
     /**
-     * Override assignRole to clear the permission cache after Spatie v7 internally
-     * accesses $this->roles (which would otherwise cache a stale empty collection).
+     * Override assignRole so the role is always written to the pivot table.
+     *
+     * Spatie's assignRole reads $this->roles to compute array_diff(wanted, current)
+     * before attaching. Because this model caches that accessor forever, a stale entry
+     * (e.g. one that survived a migrate:fresh) can make the diff empty and silently skip
+     * the INSERT. Clear the cache and unset the loaded relation BEFORE delegating so the
+     * diff is computed from fresh database state, then clear again so later reads re-warm.
      */
     public function assignRole(...$roles): static
     {
+        $this->clearPermissionCache();
+        $this->unsetRelation('roles');
+
         $result = $this->assignRoleOriginal(...$roles);
+
         $this->clearPermissionCache();
 
         return $result;
     }
 
     /**
-     * Override givePermissionTo to clear the permission cache after Spatie v7 internally
-     * accesses $this->permissions (which would otherwise cache a stale empty collection).
+     * Override givePermissionTo so the permission is always written to the pivot table.
+     *
+     * Same stale-cache hazard as assignRole: Spatie reads $this->permissions to diff
+     * before attaching. Clear the cache and unset the loaded relation BEFORE delegating,
+     * then clear again afterward.
      */
     public function givePermissionTo(...$permissions): static
     {
+        $this->clearPermissionCache();
+        $this->unsetRelation('permissions');
+
         $result = $this->givePermissionToOriginal(...$permissions);
+
+        $this->clearPermissionCache();
+
+        return $result;
+    }
+
+    /**
+     * Override removeRole so the custom per-user cache is invalidated.
+     *
+     * Spatie's original only resets its registrar cache, which this model does not
+     * use for reads. Without clearing clearPermissionCache(), a removed role would
+     * keep returning true from the forever-cached accessor — stale elevated access.
+     */
+    public function removeRole(...$role): static
+    {
+        $this->clearPermissionCache();
+        $this->unsetRelation('roles');
+
+        $result = $this->removeRoleOriginal(...$role);
+
+        $this->clearPermissionCache();
+
+        return $result;
+    }
+
+    /**
+     * Override syncRoles so the custom per-user cache is invalidated.
+     *
+     * Same stale-cache hazard as removeRole/assignRole: the cached roles accessor
+     * is never refreshed by Spatie's original. Clear before and after delegating.
+     */
+    public function syncRoles(...$roles): static
+    {
+        $this->clearPermissionCache();
+        $this->unsetRelation('roles');
+
+        $result = $this->syncRolesOriginal(...$roles);
+
+        $this->clearPermissionCache();
+
+        return $result;
+    }
+
+    /**
+     * Override syncPermissions so the custom per-user cache is invalidated.
+     */
+    public function syncPermissions(...$permissions): static
+    {
+        $this->clearPermissionCache();
+        $this->unsetRelation('permissions');
+
+        $result = $this->syncPermissionsOriginal(...$permissions);
+
+        $this->clearPermissionCache();
+
+        return $result;
+    }
+
+    /**
+     * Override revokePermissionTo so the custom per-user cache is invalidated.
+     */
+    public function revokePermissionTo($permission): static
+    {
+        $this->clearPermissionCache();
+        $this->unsetRelation('permissions');
+
+        $result = $this->revokePermissionToOriginal($permission);
+
         $this->clearPermissionCache();
 
         return $result;

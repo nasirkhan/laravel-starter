@@ -1,6 +1,7 @@
 <div>
     <div class="container mx-auto flex justify-center">
-        @include('frontend.includes.messages')
+        <x-cube::validation-errors />
+        <x-cube::flash-message />
     </div>
 
     <div class="container mx-auto max-w-7xl px-4 py-10 sm:px-6">
@@ -62,7 +63,7 @@
 
             <div class="mt-5 sm:col-span-2 sm:mt-0">
                 <form wire:submit="update" enctype="multipart/form-data">
-                    <div class="mb-8 rounded-lg border border-gray-400 bg-white p-6 shadow-lg dark:border-gray-700 dark:bg-gray-800">
+                    <x-frontend.form-card>
                         <div class="grid grid-cols-6 gap-6">
                             <x-cube::group name="first_name" :label="__('First Name')" required class="col-span-6 sm:col-span-3">
                                 <x-cube::input type="text" name="first_name" wire:model="first_name" :placeholder="__('First Name')" required />
@@ -121,16 +122,12 @@
                                 <span wire:loading>@lang('Saving...')</span>
                             </x-cube::button>
                         </div>
-                    </div>
+                    </x-frontend.form-card>
                 </form>
             </div>
         </div>
 
-        <div class="hidden sm:block" aria-hidden="true">
-            <div class="mb-10 py-4">
-                <div class="border-t border-gray-200 dark:border-gray-700"></div>
-            </div>
-        </div>
+        <x-frontend.section-divider />
 
         <div class="mb-10 mt-10 sm:mt-0">
             <div class="sm:grid sm:grid-cols-3 sm:gap-6">
@@ -141,21 +138,17 @@
                     </div>
                 </div>
                 <div class="mt-5 sm:col-span-2 sm:mt-0">
-                    <div class="mb-8 rounded-lg border border-gray-400 bg-white p-6 shadow-lg dark:border-gray-700 dark:bg-gray-800">
+                    <x-frontend.form-card>
                         <x-cube::button-link href="{{ route('frontend.users.changePassword') }}" wire:navigate variant="secondary" class="w-full">
                             @lang('Change Password')
                         </x-cube::button-link>
-                    </div>
+                    </x-frontend.form-card>
                 </div>
             </div>
         </div>
 
         @if($user->providers && $user->providers->count() > 0)
-            <div class="hidden sm:block" aria-hidden="true">
-                <div class="mb-10 py-4">
-                    <div class="border-t border-gray-200 dark:border-gray-700"></div>
-                </div>
-            </div>
+            <x-frontend.section-divider />
 
             <div class="mb-10 mt-10 sm:mt-0">
                 <div class="sm:grid sm:grid-cols-3 sm:gap-6">
@@ -166,7 +159,7 @@
                         </div>
                     </div>
                     <div class="mt-5 sm:col-span-2 sm:mt-0">
-                        <div class="mb-8 rounded-lg border border-gray-400 bg-white p-6 shadow-lg dark:border-gray-700 dark:bg-gray-800">
+                        <x-frontend.form-card>
                             <div class="space-y-4">
                                 @foreach($user->providers as $provider)
                                     <div class="flex items-center justify-between rounded-md border border-gray-200 p-4 dark:border-gray-700">
@@ -215,7 +208,7 @@
                                     </div>
                                 @endforeach
                             </div>
-                        </div>
+                        </x-frontend.form-card>
                     </div>
                 </div>
             </div>

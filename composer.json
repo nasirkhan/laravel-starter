@@ -20,6 +20,7 @@
         "laravel/framework": "^13.0",
         "laravel/socialite": "^5.0",
         "laravel/tinker": "^3.0",
+        "livewire/blaze": "^1.0",
         "livewire/livewire": "^4.0",
         "nasirkhan/laravel-cube": "^4.0",
         "nasirkhan/module-manager": "^8.0",

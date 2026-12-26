@@ -1,4 +1,4 @@
-import 'flowbite';
+import { initFlowbite } from 'flowbite';
 import TomSelect from 'tom-select';
 import 'tom-select/dist/css/tom-select.css';
 import { initPhotoSwipe } from './photoswipe.js';
@@ -58,13 +58,20 @@ setInitialTheme();
 
 // ─── Tom Select auto-init ────────────────────────────────────────────────────
 
+function destroyTomSelects() {
+    document.querySelectorAll('[data-tom-select]').forEach(el => {
+        if (el.tomselect) {
+            el.tomselect.destroy();
+        }
+    });
+}
+
 function initTomSelects() {
     document.querySelectorAll('[data-tom-select]').forEach(el => {
         if (el.tomselect) {
-            el.tomselect.sync();
-        } else {
-            new TomSelect(el, { plugins: ['remove_button'] });
+            el.tomselect.destroy();
         }
+        new TomSelect(el, { plugins: ['remove_button'] });
     });
 }
 
@@ -160,9 +167,11 @@ document.addEventListener('livewire:navigated', () => {
 });
 
 document.addEventListener('livewire:update', () => {
-    initFlowbite();
+    // Destroy TomSelect instances before Livewire morphs the DOM to prevent conflicts
+    destroyTomSelects();
 });
 
 document.addEventListener('livewire:updated', () => {
+    initFlowbite();
     initTomSelects();
 });

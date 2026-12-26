@@ -36,6 +36,11 @@ class PermissionRoleTableSeeder extends Seeder
         $executive->givePermissionTo('view_backend');
 
         Role::firstOrCreate(['name' => 'user']);
+
+        // Flush any forever-cached roles_user_* / permissions_user_* entries so
+        // re-seeding a live database doesn't leave users on stale role permissions.
+        // Mirrors the guard already present in UserRoleTableSeeder.
+        Artisan::call('cache:clear');
     }
 
     public function CreateDefaultPermissions()

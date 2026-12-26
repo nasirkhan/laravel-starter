@@ -79,22 +79,16 @@
 
                 {{-- About / Bio --}}
                 @if ($$module_name_singular->bio)
-                    <div class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-100 dark:bg-gray-800 dark:ring-gray-700">
-                        <h3 class="mb-2.5 text-xs font-semibold uppercase tracking-widest text-gray-400 dark:text-gray-500">
-                            {{ __('About') }}
-                        </h3>
+                    <x-frontend.profile-panel heading="{{ __('About') }}">
                         <p class="text-sm leading-relaxed text-gray-600 dark:text-gray-300">
                             {{ $$module_name_singular->bio }}
                         </p>
-                    </div>
+                    </x-frontend.profile-panel>
                 @endif
 
                 {{-- Social Links --}}
                 @if ($$module_name_singular->url_facebook || $$module_name_singular->url_twitter || $$module_name_singular->url_instagram || $$module_name_singular->url_linkedin)
-                    <div class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-100 dark:bg-gray-800 dark:ring-gray-700">
-                        <h3 class="mb-3 text-xs font-semibold uppercase tracking-widest text-gray-400 dark:text-gray-500">
-                            {{ __('Social') }}
-                        </h3>
+                    <x-frontend.profile-panel heading="{{ __('Social') }}">
                         <div class="flex flex-wrap gap-2">
                             @if ($$module_name_singular->url_facebook)
                                 <a href="{{ $$module_name_singular->url_facebook }}" target="_blank" aria-label="Facebook"
@@ -129,14 +123,11 @@
                                 </a>
                             @endif
                         </div>
-                    </div>
+                    </x-frontend.profile-panel>
                 @endif
 
                 {{-- Share Profile: icon-only sharekit buttons --}}
-                <div class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-100 dark:bg-gray-800 dark:ring-gray-700">
-                    <h3 class="mb-3 text-xs font-semibold uppercase tracking-widest text-gray-400 dark:text-gray-500">
-                        {{ __('Share Profile') }}
-                    </h3>
+                <x-frontend.profile-panel heading="{{ __('Share Profile') }}">
                     <x-sharekit::buttons
                         theme="tailwind"
                         :icon-only="true"
@@ -145,14 +136,11 @@
                         :title="$$module_name_singular->name"
                         :networks="['x', 'facebook', 'linkedin', 'whatsapp', 'telegram', 'copy']"
                     />
-                </div>
+                </x-frontend.profile-panel>
 
                 {{-- Website --}}
                 @if ($$module_name_singular->url_website)
-                    <div class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-100 dark:bg-gray-800 dark:ring-gray-700">
-                        <h3 class="mb-2.5 text-xs font-semibold uppercase tracking-widest text-gray-400 dark:text-gray-500">
-                            {{ __('Website') }}
-                        </h3>
+                    <x-frontend.profile-panel heading="{{ __('Website') }}">
                         <a
                             href="{{ $$module_name_singular->url_website }}"
                             target="_blank"
@@ -165,14 +153,11 @@
                             </svg>
                             <span class="truncate">{{ str_replace(['http://', 'https://'], '', rtrim($$module_name_singular->url_website, '/')) }}</span>
                         </a>
-                    </div>
+                    </x-frontend.profile-panel>
                 @endif
 
                 {{-- Profile Link --}}
-                <div class="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-gray-100 dark:bg-gray-800 dark:ring-gray-700">
-                    <h3 class="mb-2.5 text-xs font-semibold uppercase tracking-widest text-gray-400 dark:text-gray-500">
-                        {{ __('Profile Link') }}
-                    </h3>
+                <x-frontend.profile-panel heading="{{ __('Profile Link') }}">
                     <a
                         href="{{ route('frontend.users.profile', $$module_name_singular->username) }}"
                         wire:navigate
@@ -184,7 +169,7 @@
                         </svg>
                         <span class="truncate">{{ str_replace(['http://', 'https://'], '', route('frontend.users.profile', $$module_name_singular->username)) }}</span>
                     </a>
-                </div>
+                </x-frontend.profile-panel>
 
             </div>
 
